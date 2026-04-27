@@ -1,0 +1,17 @@
+{
+  "application_id": "APP-2024-00192",
+  "applicant": {
+    "age": 34,
+    "monthly_income": 45000,
+    "employment_type": "salaried",
+    "credit_score": 680,
+    "existing_emi_obligations": 8000,
+    "city_tier": 2,
+    "employment_years": 5
+  },
+  "loan_request": {
+    "amount": 300000,
+    "tenure_months": 36,
+    "purpose": "home_renovation"
+  }
+}
