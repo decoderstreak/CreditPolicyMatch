@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Policy Match Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .result.warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            color: #856404;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .decision {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .confidence {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .rules-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .rules-table th, .rules-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .rules-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge.pass {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge.fail {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .badge.high {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .badge.medium {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .badge.low {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .links {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .links a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 600;
+        }
+        
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Credit Policy Match Engine</h1>
+            <p class="subtitle">Automated loan application evaluation against NBFC credit policy rules</p>
+            <div class="links">
+                <a href="/rules-view">📋 View All Rules</a>
+                <a href="/docs" target="_blank">📚 API Docs</a>
+                <a href="/health" target="_blank">❤️ Health Check</a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Loan Application Evaluation</h2>
+                <div>
+                    <button type="button" onclick="loadSampleData()" style="width: auto; padding: 10px 20px; margin-right: 10px; background: #28a745;">Load Sample</button>
+                    <button type="button" onclick="clearForm()" style="width: auto; padding: 10px 20px; background: #6c757d;">Clear Form</button>
+                </div>
+            </div>
+            <form id="applicationForm">
+                <div class="form-group">
+                    <label for="application_id">Application ID</label>
+                    <input type="text" id="application_id" value="APP-2024-00192" required>
+                </div>
+                
+                <h3 style="margin: 30px 0 20px;">Applicant Information</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" value="34" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="monthly_income">Monthly Income (₹)</label>
+                        <input type="number" id="monthly_income" value="45000" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employment_type">Employment Type</label>
+                        <select id="employment_type" required>
+                            <option value="salaried">Salaried</option>
+                            <option value="self_employed">Self Employed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="credit_score">Credit Score</label>
+                        <input type="number" id="credit_score" value="680" min="300" max="900" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="existing_emi_obligations">Existing EMI (₹)</label>
+                        <input type="number" id="existing_emi_obligations" value="8000" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="city_tier">City Tier</label>
+                        <select id="city_tier" required>
+                            <option value="1">Tier 1</option>
+                            <option value="2" selected>Tier 2</option>
+                            <option value="3">Tier 3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employment_years">Employment Years</label>
+                        <input type="number" id="employment_years" value="5" step="0.5">
+                    </div>
+                </div>
+                
+                <h3 style="margin: 30px 0 20px;">Loan Request</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="amount">Loan Amount (₹)</label>
+                        <input type="number" id="amount" value="300000" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tenure_months">Tenure (Months)</label>
+                        <input type="number" id="tenure_months" value="36" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="purpose">Loan Purpose</label>
+                        <input type="text" id="purpose" value="home_renovation" required>
+                    </div>
+                </div>
+                
+                <button type="submit">Evaluate Application</button>
+            </form>
+            
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+                <p>Evaluating application...</p>
+            </div>
+            
+            <div class="result" id="result"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Sample data scenarios
+        const sampleScenarios = {
+            approved: {
+                application_id: "APP-2024-APPROVED",
+                age: 30,
+                monthly_income: 80000,
+                employment_type: "salaried",
+                credit_score: 750,
+                existing_emi_obligations: 5000,
+                city_tier: 1,
+                employment_years: 6,
+                amount: 200000,
+                tenure_months: 24,
+                purpose: "personal"
+            },
+            rejected: {
+                application_id: "APP-2024-REJECTED",
+                age: 19,
+                monthly_income: 15000,
+                employment_type: "salaried",
+                credit_score: 550,
+                existing_emi_obligations: 2000,
+                city_tier: 3,
+                employment_years: 1,
+                amount: 500000,
+                tenure_months: 60,
+                purpose: "business"
+            },
+            review: {
+                application_id: "APP-2024-REVIEW",
+                age: 34,
+                monthly_income: 45000,
+                employment_type: "salaried",
+                credit_score: 680,
+                existing_emi_obligations: 8000,
+                city_tier: 2,
+                employment_years: 5,
+                amount: 300000,
+                tenure_months: 36,
+                purpose: "home_renovation"
+            }
+        };
+        
+        function loadSampleData() {
+            const scenarios = ['approved', 'rejected', 'review'];
+            const choice = scenarios[Math.floor(Math.random() * scenarios.length)];
+            const data = sampleScenarios[choice];
+            
+            document.getElementById('application_id').value = data.application_id;
+            document.getElementById('age').value = data.age;
+            document.getElementById('monthly_income').value = data.monthly_income;
+            document.getElementById('employment_type').value = data.employment_type;
+            document.getElementById('credit_score').value = data.credit_score;
+            document.getElementById('existing_emi_obligations').value = data.existing_emi_obligations;
+            document.getElementById('city_tier').value = data.city_tier;
+            document.getElementById('employment_years').value = data.employment_years;
+            document.getElementById('amount').value = data.amount;
+            document.getElementById('tenure_months').value = data.tenure_months;
+            document.getElementById('purpose').value = data.purpose;
+            
+            alert(`Loaded sample: ${choice.toUpperCase()} scenario`);
+        }
+        
+        function clearForm() {
+            // Clear all form fields
+            document.getElementById('application_id').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('monthly_income').value = '';
+            document.getElementById('employment_type').value = 'salaried';
+            document.getElementById('credit_score').value = '';
+            document.getElementById('existing_emi_obligations').value = '';
+            document.getElementById('city_tier').value = '1';
+            document.getElementById('employment_years').value = '';
+            document.getElementById('amount').value = '';
+            document.getElementById('tenure_months').value = '';
+            document.getElementById('purpose').value = '';
+            
+            // Hide result
+            document.getElementById('result').style.display = 'none';
+        }
+        
+        document.getElementById('applicationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                application_id: document.getElementById('application_id').value,
+                applicant: {
+                    age: parseInt(document.getElementById('age').value),
+                    monthly_income: parseFloat(document.getElementById('monthly_income').value),
+                    employment_type: document.getElementById('employment_type').value,
+                    credit_score: parseInt(document.getElementById('credit_score').value),
+                    existing_emi_obligations: parseFloat(document.getElementById('existing_emi_obligations').value),
+                    city_tier: parseInt(document.getElementById('city_tier').value),
+                    employment_years: parseFloat(document.getElementById('employment_years').value) || 0
+                },
+                loan_request: {
+                    amount: parseFloat(document.getElementById('amount').value),
+                    tenure_months: parseInt(document.getElementById('tenure_months').value),
+                    purpose: document.getElementById('purpose').value
+                }
+            };
+            
+            const loader = document.getElementById('loader');
+            const result = document.getElementById('result');
+            
+            loader.style.display = 'block';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('http://localhost:5000/evaluate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                loader.style.display = 'none';
+                result.style.display = 'block';
+                
+                let resultClass = 'success';
+                if (data.decision === 'REJECTED') {
+                    resultClass = 'error';
+                } else if (data.decision === 'NEEDS_REVIEW') {
+                    resultClass = 'warning';
+                }
+                
+                result.className = 'result ' + resultClass;
+                
+                let html = `
+                    <div class="decision">Decision: ${data.decision}</div>
+                    <div class="confidence">Confidence: ${(data.confidence * 100).toFixed(0)}%</div>
+                    <p><strong>Summary:</strong> ${data.summary}</p>
+                `;
+                
+                if (data.failed_rule_ids.length > 0) {
+                    html += `<p><strong>Failed Rules:</strong> ${data.failed_rule_ids.join(', ')}</p>`;
+                }
+                
+                html += `
+                    <table class="rules-table">
+                        <thead>
+                            <tr>
+                                <th>Rule ID</th>
+                                <th>Rule</th>
+                                <th>Your Value</th>
+                                <th>Threshold</th>
+                                <th>Result</th>
+                                <th>Severity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.rules_evaluated.forEach(rule => {
+                    html += `
+                        <tr>
+                            <td>${rule.rule_id}</td>
+                            <td style="max-width: 300px;">${rule.rule_text}</td>
+                            <td>${JSON.stringify(rule.applicant_value)}</td>
+                            <td>${JSON.stringify(rule.threshold)}</td>
+                            <td><span class="badge ${rule.result.toLowerCase()}">${rule.result}</span></td>
+                            <td><span class="badge ${rule.severity.toLowerCase()}">${rule.severity}</span></td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                result.innerHTML = html;
+                
+            } catch (error) {
+                loader.style.display = 'none';
+                result.style.display = 'block';
+                result.className = 'result error';
+                result.innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        });
+    </script>
+</body>
+</html>

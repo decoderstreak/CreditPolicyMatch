@@ -1,0 +1,56 @@
+CREDIT POLICY DOCUMENT
+Version 1.0
+Effective Date: January 1, 2024
+
+ELIGIBILITY CRITERIA AND UNDERWRITING RULES
+
+This document outlines the credit policy rules for loan application evaluation.
+All loan applications must be evaluated against these rules before approval.
+
+================================================================================
+POLICY RULES
+================================================================================
+
+Rule R-01 [HIGH]: Applicant age must be between 21 and 65 years.
+
+Rule R-02 [HIGH]: Minimum monthly income must be at least 25,000 for loan amounts up to 1,00,000.
+
+Rule R-03 [MEDIUM]: Minimum monthly income must be at least 40,000 for loan amounts above 1,00,000.
+
+Rule R-04 [HIGH]: Applicants with loan amount above 2,50,000 must have a credit score of at least 700.
+
+Rule R-05 [MEDIUM]: Credit score must be at least 650 for all loan applications.
+
+Rule R-06 [HIGH]: Self-employed applicants must have minimum 3 years of business continuity.
+
+Rule R-07 [MEDIUM]: Fixed Obligation to Income Ratio (FOIR) must not exceed 50% of monthly income.
+
+Rule R-08 [HIGH]: Maximum loan tenure cannot exceed 84 months (7 years).
+
+Rule R-09 [MEDIUM]: Loan amount must not exceed 10 times the monthly income.
+
+Rule R-10 [LOW]: Salaried applicants must have at least 2 years of work experience.
+
+Rule R-11 [HIGH]: Applicant age at loan maturity must be between 21 and 60 years.
+
+Rule R-12 [MEDIUM]: Minimum loan amount is 50,000 for all applications.
+
+Rule R-13 [LOW]: Maximum loan amount is 50,00,000 for personal loans.
+
+Rule R-14 [HIGH]: Employment type must be either 'salaried' or 'self_employed'.
+
+Rule R-15 [LOW]: Salaried applicants in Tier-1 cities receive a 0.25% rate benefit.
+
+Rule R-16 [MEDIUM]: Applicants from Tier-2 and Tier-3 cities must have credit score of at least 680.
+
+Rule R-17 [LOW]: Loan tenure must be at least 12 months.
+
+Rule R-18 [HIGH]: Existing EMI obligations must not exceed 40% of monthly income before considering new loan.
+
+Rule R-19 [MEDIUM]: For home renovation purpose, maximum loan amount is 15,00,000.
+
+Rule R-20 [LOW]: Business loan applicants in Tier-1 cities get priority processing.
+
+================================================================================
+END OF POLICY DOCUMENT
+================================================================================
