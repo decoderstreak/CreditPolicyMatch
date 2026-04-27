@@ -1,0 +1,89 @@
+Challenge 1: Credit Policy Match Engine
+Problem Statement
+NBFCs maintain credit policy documents in natural language (PDF/Word). Loan officers
+manually cross-check each application against 20–50 rules. This challenge asks you to
+build a system that:
+1.
+Ingests a policy document (plain text provided in /data/policy.txt)
+2. Accepts a loan application as JSON via REST API
+3. Returns a structured decision with every rule evaluated, including pass/fail and
+reason
+Input Schema
+// POST /evaluate
+{
+"application_id": "APP-2024-00192",
+"applicant": {
+"age": 34,
+"monthly_income": 45000,
+"employment_type": "salaried",
+"credit_score": 680,
+"existing_emi_obligations": 8000,
+"city_tier": 2
+},
+"loan_request": {
+"amount": 300000,
+"tenure_months": 36,
+"purpose": "home_renovation"
+}
+}
+Expected Output
+{
+"application_id": "APP-2024-00192",
+"decision": "NEEDS_REVIEW",
+"confidence": 0.74,
+"rules_evaluated": [
+{
+"rule_id": "R-04",
+"rule_text": "Credit score must be >= 700 for loan amounts above 2,50,000",
+"field_checked": "credit_score",
+"applicant_value": 680,
+"threshold": 700,
+"result": "FAIL",
+"severity": "HIGH"
+},
+{
+"rule_id": "R-07",
+"rule_text": "FOIR must not exceed 50% of monthly income",
+"field_checked": "foir",
+"applicant_value": 0.44,
+"threshold": 0.50,
+"result": "PASS",
+"severity": "MEDIUM"
+}
+],
+"summary": "Application fails 1 high-severity rule. Manual review recommended.",
+"failed_rule_ids": ["R-04"]
+}
+API Endpoints
+MethodEndpoint
+POST /evaluate
+/rules
+GET
+GET
+Description
+Submit application for policy
+evaluation
+List all parsed rules from policy
+document
+/rules/{rule_id}Get detail of a specific rule
+POST /policy/reload Re-parse policy document from file
+Core Requirements
+
+4.
+Policy Parser —Read /data/policy.txt; extract rules into structured list [{rule_id,
+condition, field, operator, threshold, severity}]
+5. Rule Engine — Evaluate each rule against the application JSON; compute
+derived fields (FOIR, LTV, loan-maturity age, etc.)
+6.Decision Logic —APPROVED if zero FAIL; NEEDS_REVIEW if any MEDIUM FAIL;
+REJECTED if any HIGH FAIL
+77.Explainability — Every rule result must include rule_text, applicant_value, and
+threshold
+8. GenAI Integration (optional) —Use a local LLM (Ollama / llama.cpp) to extract
+structured rules from policy text. Prompt must contain only the policy text and
+target JSON schema—no applicant data ever enters the LLM
+Sample Policy Rules (provided in /data/policy.txt)
+Rule R-04 [HIGH]: Applicants with loan amount > 2,50,000 must have a credit score of
+at least 700.
+Rule R-07 [MEDIUM]: Fixed Obligation to Income Ratio (FOIR) must not exceed 50%.
+Rule R-11 [HIGH]: Applicant age must be between 21 and 60 years at loan maturity.
+Rule R-15 [LOW]: Salaried applicants in Tier-1 cities receive a 0.25% rate benefit.
