@@ -257,9 +257,9 @@
             
             <div class="filter-buttons">
                 <button class="filter-btn active" onclick="filterBySeverity('all')">All Rules</button>
-                <button class="filter-btn" onclick="filterBySeverity('HIGH')">High Severity</button>
-                <button class="filter-btn" onclick="filterBySeverity('MEDIUM')">Medium Severity</button>
-                <button class="filter-btn" onclick="filterBySeverity('LOW')">Low Severity</button>
+                <button class="filter-btn" onclick="filterBySeverity('HIGH', this)">High Severity</button>
+                <button class="filter-btn" onclick="filterBySeverity('MEDIUM', this)">Medium Severity</button>
+                <button class="filter-btn" onclick="filterBySeverity('LOW', this)">Low Severity</button>
             </div>
             
             <div class="loader" id="loader">
@@ -277,7 +277,7 @@
         
         async function loadRules() {
             try {
-                const response = await fetch('http://localhost:5000/rules');
+                const response = await fetch('/rules');
                 const data = await response.json();
                 
                 allRules = data.rules;
@@ -321,12 +321,12 @@
             `).join('');
         }
         
-        function filterBySeverity(severity) {
+        function filterBySeverity(severity, button) {
             currentFilter = severity;
             
             // Update active button
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            if (button) button.classList.add('active');
             
             const filtered = severity === 'all' 
                 ? allRules 
